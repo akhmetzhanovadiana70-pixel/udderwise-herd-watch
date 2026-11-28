@@ -34,19 +34,19 @@ function AuthPage() {
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast.error("Не удалось войти: проверьте почту и пароль");
+      if (error) { toast.error("Не удалось войти: проверьте почту и пароль"); return; }
       nav({ to: "/herd" });
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       if (!data.session) toast.success("Проверьте почту и подтвердите адрес");
       else nav({ to: "/herd" });
     }
   }
   async function google() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (r.error) return toast.error("Вход через Google не удался");
+    if (r.error) { toast.error("Вход через Google не удался"); return; }
     if (r.redirected) return;
     nav({ to: "/herd" });
   }
