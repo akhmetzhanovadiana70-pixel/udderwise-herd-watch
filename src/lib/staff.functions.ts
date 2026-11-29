@@ -65,26 +65,26 @@ export const addRecord = post
     const { data: cow } = await s.from("animals").select("id,status,sex").eq("id", data.animal_id).maybeSingle();
     if (!cow) return { ok: false as const, error: `Животное с инв. № ${data.animal_id} не найдено` };
     const meta = { created_by: context.userId, source: "приложение" };
-    const { kind, ...row } = data;
+    const kind = data.kind;
     let res;
     if (kind === "insemination") {
-      const r = row as Extract<typeof data, { kind: "insemination" }>;
+      const { kind: _k, ...r } = data as Extract<typeof data, { kind: "insemination" }>; void _k;
       const dup = await s.from("inseminations").select("id").eq("animal_id", r.animal_id).eq("ins_date", r.ins_date).limit(1);
       if (dup.data?.length) return { ok: false as const, error: "Осеменение на эту дату уже записано" };
       res = await s.from("inseminations").insert({ ...r, ...meta });
     } else if (kind === "treatment") {
-      const r = row as Extract<typeof data, { kind: "treatment" }>;
+      const { kind: _k, ...r } = data as Extract<typeof data, { kind: "treatment" }>; void _k;
       const dup = await s.from("vet_treatments").select("id").eq("animal_id", r.animal_id).eq("treat_date", r.treat_date).eq("diagnosis", r.diagnosis).limit(1);
       if (dup.data?.length) return { ok: false as const, error: "Такая запись на эту дату уже есть" };
       res = await s.from("vet_treatments").insert({ ...r, ...meta });
     } else if (kind === "calving") {
-      const r = row as Extract<typeof data, { kind: "calving" }>;
+      const { kind: _k, ...r } = data as Extract<typeof data, { kind: "calving" }>; void _k;
       const prev = await s.from("calvings").select("calving_date,lactation_no").eq("animal_id", r.animal_id).order("calving_date", { ascending: false }).limit(1);
       const last = prev.data?.[0];
       if (last?.calving_date && Math.abs(Date.parse(r.calving_date) - Date.parse(last.calving_date)) < 240 * 86400000) return { ok: false as const, error: "Отёл ближе 240 дней к предыдущему — проверьте дату" };
       res = await s.from("calvings").insert({ ...r, lactation_no: (last?.lactation_no ?? 0) + 1, ...meta });
     } else {
-      const r = row as Extract<typeof data, { kind: "milk" }>;
+      const { kind: _k, ...r } = data as Extract<typeof data, { kind: "milk" }>; void _k;
       if (r.milk_kg == null && r.fat == null && r.protein == null && r.scc == null) return { ok: false as const, error: "Заполните хотя бы один показатель" };
       const dup = await s.from("milk_tests").select("id").eq("animal_id", r.animal_id).eq("test_date", r.test_date).limit(1);
       if (dup.data?.length) return { ok: false as const, error: "Дойка на эту дату уже записана" };
