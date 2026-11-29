@@ -84,10 +84,13 @@ export type Database = {
           calf_sex: string | null
           calf_weight: number | null
           calving_date: string | null
+          created_at: string
+          created_by: string | null
           ease: string | null
           id: number
           lactation_no: number | null
           note: string | null
+          source: string
         }
         Insert: {
           animal_id: number
@@ -95,10 +98,13 @@ export type Database = {
           calf_sex?: string | null
           calf_weight?: number | null
           calving_date?: string | null
+          created_at?: string
+          created_by?: string | null
           ease?: string | null
           id?: number
           lactation_no?: number | null
           note?: string | null
+          source?: string
         }
         Update: {
           animal_id?: number
@@ -106,10 +112,13 @@ export type Database = {
           calf_sex?: string | null
           calf_weight?: number | null
           calving_date?: string | null
+          created_at?: string
+          created_by?: string | null
           ease?: string | null
           id?: number
           lactation_no?: number | null
           note?: string | null
+          source?: string
         }
         Relationships: []
       }
@@ -117,29 +126,38 @@ export type Database = {
         Row: {
           act_no: string | null
           animal_id: number
+          created_at: string
+          created_by: string | null
           disp_date: string | null
           id: number
           kind: string | null
           live_weight: number | null
           reason: string | null
+          source: string
         }
         Insert: {
           act_no?: string | null
           animal_id: number
+          created_at?: string
+          created_by?: string | null
           disp_date?: string | null
           id?: number
           kind?: string | null
           live_weight?: number | null
           reason?: string | null
+          source?: string
         }
         Update: {
           act_no?: string | null
           animal_id?: number
+          created_at?: string
+          created_by?: string | null
           disp_date?: string | null
           id?: number
           kind?: string | null
           live_weight?: number | null
           reason?: string | null
+          source?: string
         }
         Relationships: []
       }
@@ -147,9 +165,12 @@ export type Database = {
         Row: {
           animal_id: number
           bull: string | null
+          created_at: string
+          created_by: string | null
           id: number
           ins_date: string | null
           method: string | null
+          source: string
           technician: string | null
           us_date: string | null
           us_result: string | null
@@ -157,9 +178,12 @@ export type Database = {
         Insert: {
           animal_id: number
           bull?: string | null
+          created_at?: string
+          created_by?: string | null
           id?: number
           ins_date?: string | null
           method?: string | null
+          source?: string
           technician?: string | null
           us_date?: string | null
           us_result?: string | null
@@ -167,9 +191,12 @@ export type Database = {
         Update: {
           animal_id?: number
           bull?: string | null
+          created_at?: string
+          created_by?: string | null
           id?: number
           ins_date?: string | null
           method?: string | null
+          source?: string
           technician?: string | null
           us_date?: string | null
           us_result?: string | null
@@ -179,33 +206,84 @@ export type Database = {
       milk_tests: {
         Row: {
           animal_id: number
+          created_at: string
+          created_by: string | null
           dim: number | null
           fat: number | null
           id: number
           milk_kg: number | null
           protein: number | null
           scc: number | null
+          source: string
           test_date: string
         }
         Insert: {
           animal_id: number
+          created_at?: string
+          created_by?: string | null
           dim?: number | null
           fat?: number | null
           id?: number
           milk_kg?: number | null
           protein?: number | null
           scc?: number | null
+          source?: string
           test_date: string
         }
         Update: {
           animal_id?: number
+          created_at?: string
+          created_by?: string | null
           dim?: number | null
           fat?: number | null
           id?: number
           milk_kg?: number | null
           protein?: number | null
           scc?: number | null
+          source?: string
           test_date?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -213,36 +291,45 @@ export type Database = {
         Row: {
           animal_id: number
           course_days: number | null
+          created_at: string
+          created_by: string | null
           diagnosis: string | null
           dose: string | null
           drug: string | null
           id: number
           milk_withdrawal_days: number | null
           route: string | null
+          source: string
           treat_date: string | null
           vet: string | null
         }
         Insert: {
           animal_id: number
           course_days?: number | null
+          created_at?: string
+          created_by?: string | null
           diagnosis?: string | null
           dose?: string | null
           drug?: string | null
           id?: number
           milk_withdrawal_days?: number | null
           route?: string | null
+          source?: string
           treat_date?: string | null
           vet?: string | null
         }
         Update: {
           animal_id?: number
           course_days?: number | null
+          created_at?: string
+          created_by?: string | null
           diagnosis?: string | null
           dose?: string | null
           drug?: string | null
           id?: number
           milk_withdrawal_days?: number | null
           route?: string | null
+          source?: string
           treat_date?: string | null
           vet?: string | null
         }
@@ -253,10 +340,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_any_role: {
+        Args: {
+          _roles: Database["public"]["Enums"]["app_role"][]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      herd_monthly: {
+        Args: never
+        Returns: {
+          calvings: number
+          fat: number
+          inseminations: number
+          milk: number
+          month: string
+          protein: number
+          scc: number
+          tests: number
+          treatments: number
+        }[]
+      }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "manager"
+        | "zootechnician"
+        | "veterinarian"
+        | "insemination_tech"
+        | "maternity_operator"
+        | "lab_specialist"
+        | "milk_operator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -383,6 +505,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "manager",
+        "zootechnician",
+        "veterinarian",
+        "insemination_tech",
+        "maternity_operator",
+        "lab_specialist",
+        "milk_operator",
+      ],
+    },
   },
 } as const

@@ -8,6 +8,20 @@
       "when": 1795856358975,
       "tag": "0000_create_herd_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795943673409,
+      "tag": "0001_staff_roles_and_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795943727063,
+      "tag": "0002_herd_analytics_fn",
+      "breakpoints": true
     }
   ]
 }
