@@ -27,7 +27,8 @@ export const listStaff = get.handler(async ({ context }) => {
   const tables = ["inseminations", "vet_treatments", "calvings", "milk_tests"] as const;
   const counts = await Promise.all(tables.map((t) => s.from(t).select("created_by").not("created_by", "is", null).gte("created_at", since).limit(5000)));
   const act: Record<string, Record<string, number>> = {};
-  counts.forEach((c, i) => (c.data ?? []).forEach((x) => { const u = x.created_by!; act[u] ??= {}; act[u][tables[i]!] = (act[u][tables[i]!] ?? 0) + 1; }));
+  if (p.error || r.error || counts.some((c) => c.error)) throw new Error("Не удалось загрузить сотрудников");
+  counts.forEach((c, i) => (c.data ?? []).forEach((x) => { const u = x.created_by; const table = tables[i]; if (!u || !table) return; act[u] ??= {}; act[u][table] = (act[u][table] ?? 0) + 1; }));
   return (p.data ?? []).map((u) => ({ ...u, roles: (r.data ?? []).filter((x) => x.user_id === u.id).map((x) => x.role), activity: act[u.id] ?? {} }));
 });
 

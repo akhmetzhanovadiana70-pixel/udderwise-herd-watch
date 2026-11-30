@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
+import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedHerdRouteImport } from './routes/_authenticated/herd'
+import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedWeightRouteImport } from './routes/_authenticated/weight'
 import { Route as AuthenticatedCowsIdRouteImport } from './routes/_authenticated/cows.$id'
 
@@ -36,9 +38,19 @@ const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
   path: '/alerts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedHerdRoute = AuthenticatedHerdRouteImport.update({
   id: '/herd',
   path: '/herd',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStaffRoute = AuthenticatedStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedWeightRoute = AuthenticatedWeightRouteImport.update({
@@ -56,7 +68,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/alerts': typeof AuthenticatedAlertsRoute
+  '/analytics': typeof AuthenticatedAnalyticsRoute
   '/herd': typeof AuthenticatedHerdRoute
+  '/staff': typeof AuthenticatedStaffRoute
   '/weight': typeof AuthenticatedWeightRoute
   '/cows/$id': typeof AuthenticatedCowsIdRoute
 }
@@ -64,7 +78,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/alerts': typeof AuthenticatedAlertsRoute
+  '/analytics': typeof AuthenticatedAnalyticsRoute
   '/herd': typeof AuthenticatedHerdRoute
+  '/staff': typeof AuthenticatedStaffRoute
   '/weight': typeof AuthenticatedWeightRoute
   '/cows/$id': typeof AuthenticatedCowsIdRoute
 }
@@ -74,22 +90,42 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/alerts': typeof AuthenticatedAlertsRoute
+  '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/herd': typeof AuthenticatedHerdRoute
+  '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/weight': typeof AuthenticatedWeightRoute
   '/_authenticated/cows/$id': typeof AuthenticatedCowsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/alerts' | '/herd' | '/weight' | '/cows/$id'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/alerts'
+    | '/analytics'
+    | '/herd'
+    | '/staff'
+    | '/weight'
+    | '/cows/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/alerts' | '/herd' | '/weight' | '/cows/$id'
+  to:
+    | '/'
+    | '/auth'
+    | '/alerts'
+    | '/analytics'
+    | '/herd'
+    | '/staff'
+    | '/weight'
+    | '/cows/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/alerts'
+    | '/_authenticated/analytics'
     | '/_authenticated/herd'
+    | '/_authenticated/staff'
     | '/_authenticated/weight'
     | '/_authenticated/cows/$id'
   fileRoutesById: FileRoutesById
@@ -130,11 +166,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAlertsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/analytics': {
+      id: '/_authenticated/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/herd': {
       id: '/_authenticated/herd'
       path: '/herd'
       fullPath: '/herd'
       preLoaderRoute: typeof AuthenticatedHerdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/staff': {
+      id: '/_authenticated/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof AuthenticatedStaffRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/weight': {
@@ -156,14 +206,18 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAlertsRoute: typeof AuthenticatedAlertsRoute
+  AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedHerdRoute: typeof AuthenticatedHerdRoute
+  AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedWeightRoute: typeof AuthenticatedWeightRoute
   AuthenticatedCowsIdRoute: typeof AuthenticatedCowsIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAlertsRoute: AuthenticatedAlertsRoute,
+  AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedHerdRoute: AuthenticatedHerdRoute,
+  AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedWeightRoute: AuthenticatedWeightRoute,
   AuthenticatedCowsIdRoute: AuthenticatedCowsIdRoute,
 }

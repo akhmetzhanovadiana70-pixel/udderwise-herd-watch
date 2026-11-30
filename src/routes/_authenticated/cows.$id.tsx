@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -9,10 +9,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getAnimal, updateAnimal } from "@/lib/herd.functions";
 import { GROUPS, STATUSES, fmt } from "@/lib/herd";
+import { getMe, aiCowBrief } from "@/lib/staff.functions";
+import { canEditAnimal } from "@/lib/roles";
+import { CowRecordForm } from "@/components/cow-record-form";
+import { AiBrief } from "@/components/ai-brief";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, Pencil, Save } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/cows/$id")({
+  loader: ({ context, params }) => Promise.all([context.queryClient.ensureQueryData({ queryKey: ["cow", Number(params.id)], queryFn: () => getAnimal({ data: { id: Number(params.id) } }) }), context.queryClient.ensureQueryData({ queryKey: ["me"], queryFn: () => getMe() })]),
   head: ({ params }) => ({ meta: [{ title: `Паспорт № ${params.id} — Цифровой паспорт КРС` }, { name: "description", content: "Паспорт животного" }, { property: "og:title", content: `Паспорт № ${params.id}` }, { property: "og:description", content: "Паспорт животного" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Cow,
+  errorComponent: () => <p role="alert">Не удалось загрузить паспорт животного.</p>,
+  notFoundComponent: () => <p>Животное не найдено.</p>,
 });
 
 type A = NonNullable<Awaited<ReturnType<typeof getAnimal>>>["animal"];
@@ -22,7 +31,9 @@ function Cow() {
   const { id } = Route.useParams();
   const n = Number(id);
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["cow", n], queryFn: () => getAnimal({ data: { id: n } }) });
+  const q = useSuspenseQuery({ queryKey: ["cow", n], queryFn: () => getAnimal({ data: { id: n } }) });
+  const { data: me } = useSuspenseQuery({ queryKey: ["me"], queryFn: () => getMe() });
+  const brief = useServerFn(aiCowBrief);
   const save = useServerFn(updateAnimal);
   const [form, setForm] = useState<Record<string, string> | null>(null);
   const m = useMutation({
@@ -30,13 +41,12 @@ function Cow() {
     onSuccess: () => { toast.success("Сохранено"); setForm(null); qc.invalidateQueries(); },
     onError: () => toast.error("Не удалось сохранить — проверьте значения"),
   });
-  if (q.isLoading) return <p className="text-muted-foreground">Загрузка…</p>;
   if (!q.data) return <p>Животное № {id} не найдено.</p>;
   const { animal: a, tests, calvings, inseminations, treatments, disposals, alert } = q.data;
   const start = () => setForm(Object.fromEntries([...F.map(([k]) => [k, a[k] == null ? "" : String(a[k])]), ["group_name", a.group_name ?? ""], ["status", a.status ?? ""]]));
   const submit = () => {
     if (!form) return;
-    const v = (k: string) => (form[k]?.trim() ? form[k]!.trim() : null);
+    const v = (k: string) => form[k]?.trim() || null;
     const num = (k: string) => (v(k) == null ? null : Number(v(k)));
     m.mutate({ data: { id: n, name: v("name"), inz: v("inz"), breed: v("breed"), sex: v("sex"), birth_date: v("birth_date"), mother_id: num("mother_id"), father: v("father"), group_name: v("group_name"), status: v("status"), note: v("note"), weight_kg: num("weight_kg"), weight_date: v("weight_date") } });
   };
@@ -48,9 +58,10 @@ function Cow() {
   ].sort((x, y) => (y.d ?? "").localeCompare(x.d ?? ""));
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost" size="sm" className="px-0"><Link to="/herd"><ArrowLeft />Стадо</Link></Button>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><div className="font-mono text-sm text-primary">Инв. № {a.id}</div><h1 className="text-3xl font-semibold">{a.name ?? "Без клички"}</h1><p className="text-sm text-muted-foreground">{a.group_name ?? "Без группы"} · {a.status}</p></div>
-        {!form && <Button onClick={start}>Редактировать / заполнить</Button>}
+        {!form && canEditAnimal(me.roles) && <Button onClick={start}><Pencil />Редактировать / заполнить</Button>}
       </div>
       {alert && <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm"><div className="font-medium text-warning">Требует внимания</div><ul className="mt-1 list-disc pl-5">{alert.signals.map((s) => <li key={s.code}>{s.text}</li>)}</ul></div>}
       {form ? (
@@ -58,7 +69,7 @@ function Cow() {
           {F.map(([k, l, t]) => <div key={k} className="space-y-1.5"><Label htmlFor={k}>{l}</Label><Input id={k} type={t ?? "text"} value={form[k] ?? ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>)}
           <div className="space-y-1.5"><Label htmlFor="g">Группа</Label><select id="g" value={form["group_name"]} onChange={(e) => setForm({ ...form, group_name: e.target.value })} className="h-9 w-full rounded-md border bg-background px-2 text-sm"><option value="">—</option>{GROUPS.map((g) => <option key={g}>{g}</option>)}</select></div>
           <div className="space-y-1.5"><Label htmlFor="s">Статус</Label><select id="s" value={form["status"]} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-9 w-full rounded-md border bg-background px-2 text-sm">{STATUSES.map((g) => <option key={g}>{g}</option>)}</select></div>
-          <div className="flex gap-2 sm:col-span-2"><Button onClick={submit} disabled={m.isPending}>Сохранить</Button><Button variant="outline" onClick={() => setForm(null)}>Отмена</Button></div>
+           <div className="flex gap-2 sm:col-span-2"><Button onClick={submit} disabled={m.isPending}><Save />Сохранить</Button><Button variant="outline" onClick={() => setForm(null)}>Отмена</Button></div>
         </div>
       ) : (
         <dl className="grid gap-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-3">
@@ -66,13 +77,16 @@ function Cow() {
           <div><dt className="text-muted-foreground">Происхождение</dt><dd>{a.origin ?? "—"}</dd></div>
         </dl>
       )}
-      <section className="rounded-lg border bg-card p-5">
+      <CowRecordForm animalId={n} roles={me.roles} />
+      <AiBrief run={() => brief({ data: { id: n } })} />
+      <section className="border-t py-5">
         <h2 className="mb-3 font-semibold">История удоев (кг/сутки)</h2>
         {tests.length ? <div className="h-64"><ResponsiveContainer><LineChart data={tests}><CartesianGrid stroke="var(--border)" /><XAxis dataKey="test_date" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} /><YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} /><Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)" }} /><Line dataKey="milk_kg" stroke="var(--primary)" dot={false} strokeWidth={2} name="Удой" /></LineChart></ResponsiveContainer></div> : <p className="text-sm text-muted-foreground">Контрольных доек нет.</p>}
       </section>
-      <section className="rounded-lg border bg-card p-5">
+      <section className="border-t py-5">
         <h2 className="mb-3 font-semibold">События</h2>
-        <ul className="space-y-1.5 text-sm">{timeline.map((e, i) => <li key={i} className="grid grid-cols-[90px_minmax(0,1fr)] gap-3"><span className="font-mono text-muted-foreground">{fmt(e.d)}</span><span>{e.t}</span></li>)}</ul>
+        <ul className="space-y-1.5 text-sm">{timeline.map((e, i) => <li key={i} className="grid grid-cols-[90px_minmax(0,1fr)] gap-3 border-b py-3"><span className="font-mono text-muted-foreground">{fmt(e.d)}</span><span className="break-words">{e.t}</span></li>)}</ul>
+        {!timeline.length && <p className="text-sm text-muted-foreground">Событий пока нет.</p>}
       </section>
     </div>
   );

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assessCow, type CowAlert } from "./health";
 import { GAP_FIELDS } from "./herd";
+import { canEditAnimal } from "./roles";
 
 const auth = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]);
 
@@ -75,8 +76,11 @@ export const updateAnimal = createServerFn({ method: "POST" })
   .inputValidator((d) => editSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { id, ...rest } = data;
-    const { error } = await context.supabase.from("animals").update({ ...rest, updated_at: new Date().toISOString(), updated_by: context.userId }).eq("id", id);
+    const roles = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+    if (roles.error || !canEditAnimal((roles.data ?? []).map((r) => r.role))) throw new Error("Нет прав на изменение паспорта");
+    const { data: saved, error } = await context.supabase.from("animals").update({ ...rest, updated_at: new Date().toISOString(), updated_by: context.userId }).eq("id", id).select("id").maybeSingle();
     if (error) throw new Error(error.message);
+    if (!saved) throw new Error("Паспорт не сохранён");
     return { ok: true };
   });
 

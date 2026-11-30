@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep staff and analytics pages under the authenticated layout, with Query-priming loaders; private reads require a session.
+- Cow record forms use the shared role helpers and authenticated server functions; database policies remain the final permission boundary.
+- Keep AI summaries in a reusable on-demand view and run model calls only inside server handlers; never infer diagnoses in the interface.
