@@ -1,0 +1,1 @@
+alter policy "Manager remove roles" on public.user_roles using ((select public.has_role((select auth.uid()), 'manager'::public.app_role)) and (user_id <> (select auth.uid()) or role <> 'manager'::public.app_role));

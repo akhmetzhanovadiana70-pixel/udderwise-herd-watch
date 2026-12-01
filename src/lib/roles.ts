@@ -21,3 +21,4 @@ export const WRITERS: Record<RecordKind, Role[]> = {
 export const KIND_LABELS: Record<RecordKind, string> = { insemination: "Осеменение", treatment: "Ветзапись / лечение / вакцинация", calving: "Отёл", milk: "Контрольная дойка / лаборатория" };
 export const canWrite = (roles: readonly string[], kind: RecordKind) => WRITERS[kind].some((r) => roles.includes(r));
 export const canEditAnimal = (roles: readonly string[]) => roles.includes("manager") || roles.includes("zootechnician");
+export const canRemoveRole = (actorId: string, targetId: string, role: Role) => actorId !== targetId || role !== "manager";

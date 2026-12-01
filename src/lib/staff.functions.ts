@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { ROLES, canWrite, type Role } from "./roles";
+import { ROLES, canWrite, canRemoveRole, type Role } from "./roles";
 
 const get = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]);
 const post = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]);
@@ -35,7 +35,7 @@ export const setRole = post
   .inputValidator((d) => z.object({ userId: z.string().uuid(), role: z.enum(ROLES), on: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     if (!(await rolesOf(context)).includes("manager")) throw new Error("Доступно только руководителю");
-    if (!data.on && data.userId === context.userId && data.role === "manager") throw new Error("Нельзя снять роль руководителя с себя");
+    if (!data.on && !canRemoveRole(context.userId, data.userId, data.role)) throw new Error("Нельзя снять роль руководителя с себя");
     const q = data.on
       ? context.supabase.from("user_roles").upsert({ user_id: data.userId, role: data.role }, { onConflict: "user_id,role", ignoreDuplicates: true })
       : context.supabase.from("user_roles").delete().eq("user_id", data.userId).eq("role", data.role);

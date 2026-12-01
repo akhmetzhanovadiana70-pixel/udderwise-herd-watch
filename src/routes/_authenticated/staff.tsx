@@ -5,7 +5,7 @@ import { Users, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getMe, listStaff, setRole } from "@/lib/staff.functions";
-import { ROLES, ROLE_LABELS } from "@/lib/roles";
+import { ROLES, ROLE_LABELS, canRemoveRole } from "@/lib/roles";
 import { pageMeta } from "@/lib/page-meta";
 
 const meQuery = { queryKey: ["me"], queryFn: () => getMe() };
@@ -34,7 +34,7 @@ function Team({ userId }: { userId: string }) {
     <header className="flex items-end justify-between"><div><p className="eyebrow">Управление доступом</p><h1 className="page-title">Сотрудники</h1></div><div className="flex items-center gap-2 text-muted-foreground"><Users className="size-5" /><span>{staff.length}</span></div></header>
     <div className="divide-y border-y">{staff.map((u) => <article key={u.id} className="py-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><h2 className="break-words font-semibold">{u.full_name || u.email || "Сотрудник"}{u.id === userId && <span className="ml-2 text-xs text-primary">Вы</span>}</h2><p className="break-all text-sm text-muted-foreground">{u.email}</p></div><span className="text-xs text-muted-foreground">Записей за 30 дней: <strong className="text-foreground">{Object.values(u.activity).reduce((a, b) => a + b, 0)}</strong></span></div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{ROLES.map((role) => <label key={role} className="flex items-start gap-2 text-sm"><Checkbox aria-label={`${ROLE_LABELS[role]}: ${u.email ?? u.id}`} checked={u.roles.includes(role)} disabled={mutation.isPending || (u.id === userId && u.roles.includes(role))} onCheckedChange={(checked) => mutation.mutate({ data: { userId: u.id, role, on: checked === true } })} /><span>{ROLE_LABELS[role]}</span></label>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{ROLES.map((role) => <label key={role} className="flex items-start gap-2 text-sm"><Checkbox aria-label={`${ROLE_LABELS[role]}: ${u.email ?? u.id}`} checked={u.roles.includes(role)} disabled={mutation.isPending || (u.roles.includes(role) && !canRemoveRole(userId, u.id, role))} onCheckedChange={(checked) => mutation.mutate({ data: { userId: u.id, role, on: checked === true } })} /><span>{ROLE_LABELS[role]}</span></label>)}</div>
       {!u.roles.length && <p className="mt-3 text-xs text-warning">Ожидает назначения роли · данные стада недоступны</p>}
     </article>)}</div>
   </div>;

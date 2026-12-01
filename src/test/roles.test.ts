@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { canEditAnimal, canWrite, RECORD_KINDS } from "@/lib/roles";
+import { canEditAnimal, canWrite, canRemoveRole, RECORD_KINDS } from "@/lib/roles";
 
 describe("Staff permissions", () => {
+  it("prevents a manager removing their own manager role", () => {
+    expect(canRemoveRole("self", "self", "manager")).toBe(false);
+    expect(canRemoveRole("self", "other", "manager")).toBe(true);
+  });
+  it("allows a manager to remove their own departmental roles", () => {
+    expect(canRemoveRole("self", "self", "lab_specialist")).toBe(true);
+    expect(canRemoveRole("self", "self", "veterinarian")).toBe(true);
+  });
   it("allows managers to edit passports and add every record type", () => {
     expect(canEditAnimal(["manager"])).toBe(true);
     expect(RECORD_KINDS.every((kind) => canWrite(["manager"], kind))).toBe(true);

@@ -22,6 +22,13 @@
       "when": 1795943727063,
       "tag": "0002_herd_analytics_fn",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796091546605,
+      "tag": "0003_align_manager_role_removal",
+      "breakpoints": true
     }
   ]
 }
