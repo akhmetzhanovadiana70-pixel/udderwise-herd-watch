@@ -57,6 +57,7 @@ export const getAnimal = auth
       s.from("vet_treatments").select("*").eq("animal_id", data.id).order("treat_date"),
       s.from("disposals").select("*").eq("animal_id", data.id),
     ]);
+    if ([a, m, i, c, v, d].some((r) => r.error)) throw new Error("Не удалось загрузить историю животного");
     if (!a.data) return null;
     const tests = m.data ?? [];
     const today = tests.at(-1)?.test_date ?? new Date().toISOString().slice(0, 10);

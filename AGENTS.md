@@ -32,3 +32,4 @@ use the editor.
 - Keep staff and analytics pages under the authenticated layout, with Query-priming loaders; private reads require a session.
 - Cow record forms use the shared role helpers and authenticated server functions; database policies remain the final permission boundary.
 - Keep AI summaries in a reusable on-demand view and run model calls only inside server handlers; never infer diagnoses in the interface.
+- Load AI server helpers inside authenticated handlers to keep gateway dependencies out of the browser bundle.

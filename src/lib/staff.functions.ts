@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ROLES, canWrite, type Role } from "./roles";
-import { briefFromData } from "./ai.server";
 
 const get = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]);
 const post = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]);
@@ -133,6 +132,7 @@ export const aiHerdBrief = post
   .inputValidator((x) => z.object({ months: z.array(z.record(z.string(), z.unknown())).max(200), alerts: z.array(z.record(z.string(), z.unknown())).max(60) }).parse(x))
   .handler(async ({ data, context }) => {
     if ((await rolesOf(context)).length === 0) return { error: "Нет доступа" };
+    const { briefFromData } = await import("./ai.server");
     return briefFromData("Сделай сводку для руководителя фермы: тенденции надоя и качества молока по месяцам, связь с отёлами/осеменениями/лечениями, и топ животных из списка тревог, которых стоит осмотреть первыми, с причиной. До 12 пунктов.", data);
   });
 
@@ -148,6 +148,8 @@ export const aiCowBrief = post
       s.from("calvings").select("calving_date,lactation_no,ease").eq("animal_id", data.id).order("calving_date", { ascending: false }).limit(5),
       s.from("vet_treatments").select("treat_date,diagnosis,drug").eq("animal_id", data.id).order("treat_date", { ascending: false }).limit(10),
     ]);
+    if ([a, m, i, c, v].some((r) => r.error)) return { error: "Не удалось загрузить историю животного" };
     if (!a.data) return { error: "Животное не найдено" };
+    const { briefFromData } = await import("./ai.server");
     return briefFromData("Проанализируй историю коровы: изменения надоя, жира/белка, соматики относительно отёлов, осеменений и лечений. Укажи, что необычно и что проверить при осмотре. До 7 пунктов.", { animal: a.data, milk: m.data, inseminations: i.data, calvings: c.data, treatments: v.data });
   });

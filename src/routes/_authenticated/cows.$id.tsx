@@ -63,7 +63,7 @@ function Cow() {
         <div><div className="font-mono text-sm text-primary">Инв. № {a.id}</div><h1 className="text-3xl font-semibold">{a.name ?? "Без клички"}</h1><p className="text-sm text-muted-foreground">{a.group_name ?? "Без группы"} · {a.status}</p></div>
         {!form && canEditAnimal(me.roles) && <Button onClick={start}><Pencil />Редактировать / заполнить</Button>}
       </div>
-      {alert && <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm"><div className="font-medium text-warning">Требует внимания</div><ul className="mt-1 list-disc pl-5">{alert.signals.map((s) => <li key={s.code}>{s.text}</li>)}</ul></div>}
+      {alert && <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm"><div className="font-medium text-warning">Требует внимания</div><ul className="mt-1 list-disc pl-5">{alert.signals.map((s) => <li key={s.code}>{s.text}</li>)}</ul>{alert.context.length > 0 && <div className="mt-3 border-t border-warning/25 pt-3"><p className="mb-1 font-medium">События рядом с изменением удоя</p>{alert.context.map((event) => <p key={event} className="text-muted-foreground">{event}</p>)}</div>}</div>}
       {form ? (
         <div className="grid gap-4 rounded-lg border bg-card p-5 sm:grid-cols-2">
           {F.map(([k, l, t]) => <div key={k} className="space-y-1.5"><Label htmlFor={k}>{l}</Label><Input id={k} type={t ?? "text"} value={form[k] ?? ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>)}
@@ -72,7 +72,7 @@ function Cow() {
            <div className="flex gap-2 sm:col-span-2"><Button onClick={submit} disabled={m.isPending}><Save />Сохранить</Button><Button variant="outline" onClick={() => setForm(null)}>Отмена</Button></div>
         </div>
       ) : (
-        <dl className="grid gap-3 rounded-lg border bg-card p-5 text-sm sm:grid-cols-3">
+        <dl className="grid gap-x-6 gap-y-4 border-y py-5 text-sm sm:grid-cols-3">
           {F.map(([k, l, t]) => <div key={k}><dt className="text-muted-foreground">{l}</dt><dd className={a[k] == null ? "text-warning" : ""}>{a[k] == null ? "не заполнено" : t === "date" ? fmt(String(a[k])) : String(a[k])}</dd></div>)}
           <div><dt className="text-muted-foreground">Происхождение</dt><dd>{a.origin ?? "—"}</dd></div>
         </dl>
@@ -82,6 +82,10 @@ function Cow() {
       <section className="border-t py-5">
         <h2 className="mb-3 font-semibold">История удоев (кг/сутки)</h2>
         {tests.length ? <div className="h-64"><ResponsiveContainer><LineChart data={tests}><CartesianGrid stroke="var(--border)" /><XAxis dataKey="test_date" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} /><YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} /><Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)" }} /><Line dataKey="milk_kg" stroke="var(--primary)" dot={false} strokeWidth={2} name="Удой" /></LineChart></ResponsiveContainer></div> : <p className="text-sm text-muted-foreground">Контрольных доек нет.</p>}
+      </section>
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Контрольные дойки и лаборатория</h2><span className="font-mono text-xs text-muted-foreground">Записей: {tests.length}</span></div>
+        {tests.length ? <div className="overflow-x-auto border-y"><table className="w-full whitespace-nowrap text-sm"><thead><tr>{["Дата", "Удой, кг", "Жир, %", "Белок, %", "SCC, тыс/мл", "Дней после отёла"].map((heading) => <th key={heading} scope="col">{heading}</th>)}</tr></thead><tbody>{[...tests].reverse().map((test, index) => <tr key={`${test.test_date}-${index}`}><td className="font-mono">{fmt(test.test_date)}</td><td className="font-mono text-primary">{test.milk_kg ?? "—"}</td><td>{test.fat ?? "—"}</td><td>{test.protein ?? "—"}</td><td>{test.scc ?? "—"}</td><td>{test.dim ?? "—"}</td></tr>)}</tbody></table></div> : <p className="text-sm text-muted-foreground">Измерений пока нет.</p>}
       </section>
       <section className="border-t py-5">
         <h2 className="mb-3 font-semibold">События</h2>
